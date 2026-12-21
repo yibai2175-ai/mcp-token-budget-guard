@@ -1,0 +1,178 @@
+# mcp-token-budget-guard
+
+**Zero-dependency Node 22 CLI, ESM library & GitHub Action to audit MCP tool schema token bloat across 8 deterministic checks.**
+
+Before the user types a single word, connected MCP servers inject their full `tools/list` JSON schemas into every LLM prompt turn. Verbose descriptions, oversized enums, deeply nested schemas, unpaginated list endpoints, and redundant tools silently burn 10%–30%+ of your context window and degrade tool-calling accuracy.
+
+`mcp-token-budget-guard` scans MCP `tools/list` payloads and `.mcp.json` configs offline in milliseconds with zero runtime dependencies — outputting a `0–100` efficiency score, `PASS`/`WARN`/`FAIL` verdict, estimated token footprint, `%` of context window consumed, recoverable token savings `%`, and actionable fixes.
+
+- **Free Interactive Calculator:** [MCP Token Budget Calculator](https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/)
+- **Companion Security Scanner:** [`mcp-security-audit`](https://github.com/yibai2175-ai/mcp-security-audit)
+
+---
+
+## Quick Start
+
+Requires **Node.js >= 22** (zero dependencies, nothing to install into `node_modules`).
+
+```bash
+# Audit an MCP tools/list JSON payload
+npx github:yibai2175-ai/mcp-token-budget-guard examples/clean-slim-tools.json
+
+# Or run directly from a local clone
+node bin/mcp-token-budget-guard.mjs examples/bloated-enterprise-tools.json
+
+# Audit a multi-server .mcp.json config
+node bin/mcp-token-budget-guard.mjs examples/overloaded-mcp-json.json --format markdown
+
+# Pipe tools/list JSON from stdin
+cat tools.json | node bin/mcp-token-budget-guard.mjs - --context-window 128000 --json
+
+# Run built-in self-test
+node bin/mcp-token-budget-guard.mjs --self-test
+```
+
+---
+
+## The 8 Deterministic Checks
+
+| Check ID | What It Detects | Default Threshold | Penalty Cap |
+| :--- | :--- | :--- | :---: |
+| `CONTEXT_BUDGET_EXCEEDED` | Total estimated schema tokens vs `contextWindow` | Warns `>10%`, fails `>20%` or `>100%` of `200,000` | `-35` |
+| `VERBOSE_DESCRIPTION` | Tool descriptions that inflate every prompt turn | `>300` chars per tool (`>600` = high) | `-16` |
+| `OVERSIZED_SCHEMA` | Monolithic or deeply nested `inputSchema` objects | `>12` properties or nesting depth `>3` | `-18` |
+| `MISSING_PAGINATION` | `list`/`search`/`fetch`/`query` tools without pagination | Must include `limit`, `cursor`, `page`, or `offset` | `-15` |
+| `UNBOUNDED_FIELDS` | String/array inputs missing bounds (without `enum`/`const`) | Requires `maxLength` (string) / `maxItems` (array) | `-12` |
+| `DUPLICATE_TOOL_VERBS` | Exact duplicate tool names or overlapping synonym verbs | Same normalized name or `(verbGroup, resource)` | `-15` |
+| `REDUNDANT_BLOAT` | Oversized enums, huge examples/defaults, repeated boilerplate | `enum >20`, `examples >400` chars or `>5`, `default >300` chars | `-18` |
+| `MULTI_SERVER_OVERLOAD` | Too many total tools loaded across MCP servers | `>40` total tools (`>60` = high) | `-20` |
+
+### Supported Input Shapes
+
+- Standard MCP `tools/list` result: `{ "tools": [...] }`
+- JSON-RPC envelope: `{ "jsonrpc": "2.0", "id": 1, "result": { "tools": [...] } }`
+- Bare array of tools: `[ { "name": "...", "inputSchema": {...} } ]`
+- `.mcp.json` config: `{ "mcpServers": { "server": { "tools": [...] } } }`
+- Multi-server manifest: `{ "servers": [ { "name": "...", "tools": [...] } ] }`
+
+---
+
+## CLI Options & Exit Codes
+
+```text
+Usage: mcp-token-budget-guard <file|- (stdin)> [options]
+
+Options:
+  --mode <auto|tools|config>       Audit mode (default: auto)
+  --format <text|json|markdown>    Output format (default: text)
+  --json                           Alias for --format json
+  --markdown, --md                 Alias for --format markdown
+  --context-window <tokens>        Model context window size (default: 200000)
+  --warn-budget-pct <pct>          Context warning threshold % (default: 10)
+  --max-budget-pct <pct>           Context fail threshold % (default: 20)
+  --max-tools <n>                  Max total tools across servers (default: 40)
+  --max-description-chars <n>      Max tool description length (default: 300)
+  --min-score <0-100>              Minimum passing score (default: 80)
+  --fail-on <high|medium|low|none> Exit 1 if finding meets/exceeds severity (default: high)
+  --strict                         Treat any finding (including low) as FAIL (exit 1)
+  --list-checks                    Print all 8 check IDs and exit 0
+  --self-test                      Run built-in self-test suite and exit 0
+  --version                        Print version and exit 0
+  -h, --help                       Show help message
+```
+
+**Exit codes:**
+- `0` — Audit passed (`PASS`, or `WARN` without `--strict` / `--fail-on` trigger)
+- `1` — Audit failed (`score < min-score` or severity gate triggered)
+- `2` — Invalid arguments, unreadable file, or malformed JSON
+
+---
+
+## Sample Fixtures
+
+| Fixture | Scope | Est. Tokens (`200k` Window) | Score & Verdict |
+| :--- | :--- | :---: | :---: |
+| [`examples/clean-slim-tools.json`](examples/clean-slim-tools.json) | 1 server, 4 slim tools | `~465` (`0.2%`) | **`100/100 PASS`** (`8/8`) |
+| [`examples/bloated-enterprise-tools.json`](examples/bloated-enterprise-tools.json) | 1 server, 20 bloated tools | `~21,890` (`10.9%`) | **`0/100 FAIL`** (`1/8`, `95%` saveable) |
+| [`examples/overloaded-mcp-json.json`](examples/overloaded-mcp-json.json) | 5 servers, 45 tools | `~3,533` (`1.8%`) | **`30/100 FAIL`** (`3/8`, `16.7%` saveable) |
+
+---
+
+## ESM Library Usage
+
+```js
+import fs from 'node:fs';
+import {
+  auditMcpPayload,
+  formatReportText,
+  formatReportMarkdown,
+} from './src/index.mjs';
+
+const payload = JSON.parse(fs.readFileSync('examples/clean-slim-tools.json', 'utf8'));
+const report = auditMcpPayload(payload, {
+  source: 'clean-slim-tools.json',
+  contextWindow: 200000,
+  minScore: 90,
+});
+
+console.log(report.score, report.verdict, report.estimatedTokens, report.potentialSavingsPercent);
+console.log(formatReportText(report));
+console.log(formatReportMarkdown(report));
+```
+
+---
+
+## GitHub Action
+
+Gate pull requests automatically whenever MCP tool schemas or `.mcp.json` change:
+
+```yaml
+name: MCP Token Budget Guard
+on: [push, pull_request]
+
+jobs:
+  token-budget:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: yibai2175-ai/mcp-token-budget-guard@v1.0.0
+        with:
+          file: .mcp.json
+          context-window: '200000'
+          max-tools: '40'
+          min-score: '80'
+          fail-on: high
+```
+
+Outputs exposed: `score`, `verdict`, `estimated-tokens`, `context-percent`, `potential-savings-percent`, `checks-passed`, and `findings-total`. A full Markdown table is appended to `$GITHUB_STEP_SUMMARY`.
+
+---
+
+## Free Tools, Production Templates & Implementation Sprint
+
+- **Free Browser Calculator (no install):** [MCP Token Budget Calculator](https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/)
+- **Live Remote MCP Reference Server (ActionBridge MCP `v1.9.0`):** `https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp`
+- **Pack 06 `v5.0` — 20 Production MCP OAuth 2.1 Server Templates (60 slim, bounded tools with `readOnlyHint`/`dry_run` guards):** [Get Pack 06 `v5.0` on Gumroad — `$19` with code `MCP19`](https://yibai4.gumroad.com/l/wzhtph)
+- **Done-For-You 48-Hour MCP Audit, Slimming & OAuth 2.1 Migration Sprint (`$149`):** [Book the 48h Sprint on Gumroad](https://yibai4.gumroad.com/l/tzjabr)
+
+Related open-source tools by **Yibai Studio / ActionBridge Labs**:
+- [`mcp-security-audit`](https://github.com/yibai2175-ai/mcp-security-audit) — 10-check MCP security & tool-poisoning auditor (CLI + GitHub Action).
+- [`mcp-rfc9728-probe`](https://github.com/yibai2175-ai/mcp-rfc9728-probe) — Probe live remote MCP servers for RFC 9728 Protected Resource Metadata, `401 WWW-Authenticate`, and PKCE `S256`.
+- [`openapi-to-mcp-ts`](https://github.com/yibai2175-ai/openapi-to-mcp-ts) — Convert OpenAPI 3.0/3.1 specs into MCP `tools.json`, Zod schemas, and a Streamable HTTP handler.
+- [`mcp-oauth21-starter`](https://github.com/yibai2175-ai/mcp-oauth21-starter) — Minimal OAuth 2.1 + PKCE `S256` + RFC 9728 MCP starter template.
+
+---
+
+## Development
+
+```bash
+npm run check      # node --check syntax verification
+npm run self-test  # Built-in CLI self-test
+npm test           # 20-test node:test suite
+```
+
+---
+
+## License
+
+MIT © 2026 **Yibai Studio / ActionBridge Labs** (`yibai2175@gmail.com`)

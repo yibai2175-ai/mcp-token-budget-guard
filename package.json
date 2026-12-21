@@ -1,0 +1,51 @@
+{
+  "name": "mcp-token-budget-guard",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node 22 CLI, ESM library & GitHub Action to audit MCP tool schema token bloat across 8 deterministic checks.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Yibai Studio / ActionBridge Labs <yibai2175@gmail.com>",
+  "homepage": "https://github.com/yibai2175-ai/mcp-token-budget-guard#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yibai2175-ai/mcp-token-budget-guard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yibai2175-ai/mcp-token-budget-guard/issues"
+  },
+  "bin": {
+    "mcp-token-budget-guard": "./bin/mcp-token-budget-guard.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "examples/",
+    "test/",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node test/selftest.mjs",
+    "self-test": "node bin/mcp-token-budget-guard.mjs --self-test",
+    "check": "node --check src/index.mjs && node --check bin/mcp-token-budget-guard.mjs && node --check test/selftest.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "token-budget",
+    "context-window",
+    "claude-code",
+    "cursor",
+    "nodejs",
+    "cli",
+    "github-action",
+    "ai-agents"
+  ]
+}

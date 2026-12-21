@@ -1,0 +1,994 @@
+{
+  "mcpServers": {
+    "github-ops": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@example/github-ops-mcp@1.0.0"
+      ],
+      "tools": [
+        {
+          "name": "list_repos",
+          "description": "Operates on github-ops (list_repos). Executes list_repos against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "list_issues",
+          "description": "Operates on github-ops (list_issues). Executes list_issues against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "search_issues",
+          "description": "Operates on github-ops (search_issues). Accepts unbounded query strings and returns full objects without pagination metadata or field filtering, inflating every prompt turn across all connected MCP servers. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "find_issues",
+          "description": "Operates on github-ops (find_issues). Executes find_issues against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "get_pr",
+          "description": "Operates on github-ops (get_pr). Executes get_pr against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "fetch_pr",
+          "description": "Operates on github-ops (fetch_pr). Executes fetch_pr against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "create_comment",
+          "description": "Operates on github-ops (create_comment). Executes create_comment against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "update_label",
+          "description": "Operates on github-ops (update_label). Executes update_label against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "close_issue",
+          "description": "Operates on github-ops (close_issue). Executes close_issue against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "crm-suite": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@example/crm-suite-mcp@1.0.0"
+      ],
+      "tools": [
+        {
+          "name": "list_contacts",
+          "description": "Operates on crm-suite (list_contacts). Executes list_contacts against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "search_contacts",
+          "description": "Operates on crm-suite (search_contacts). Accepts unbounded query strings and returns full objects without pagination metadata or field filtering, inflating every prompt turn across all connected MCP servers. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "query_deals",
+          "description": "Operates on crm-suite (query_deals). Executes query_deals against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "get_account",
+          "description": "Operates on crm-suite (get_account). Executes get_account against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "fetch_account",
+          "description": "Operates on crm-suite (fetch_account). Executes fetch_account against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "create_lead",
+          "description": "Operates on crm-suite (create_lead). Executes create_lead against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "update_lead",
+          "description": "Operates on crm-suite (update_lead). Executes update_lead against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "delete_note",
+          "description": "Operates on crm-suite (delete_note). Executes delete_note against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "export_pipeline",
+          "description": "Operates on crm-suite (export_pipeline). Executes export_pipeline against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "billing-api": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@example/billing-api-mcp@1.0.0"
+      ],
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Operates on billing-api (list_invoices). Executes list_invoices against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "search_invoices",
+          "description": "Operates on billing-api (search_invoices). Accepts unbounded query strings and returns full objects without pagination metadata or field filtering, inflating every prompt turn across all connected MCP servers. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "get_subscription",
+          "description": "Operates on billing-api (get_subscription). Executes get_subscription against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "create_credit",
+          "description": "Operates on billing-api (create_credit). Executes create_credit against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "update_plan",
+          "description": "Operates on billing-api (update_plan). Executes update_plan against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "list_refunds",
+          "description": "Operates on billing-api (list_refunds). Executes list_refunds against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "fetch_payouts",
+          "description": "Operates on billing-api (fetch_payouts). Executes fetch_payouts against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "list_taxes",
+          "description": "Operates on billing-api (list_taxes). Executes list_taxes against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "query_ledger",
+          "description": "Operates on billing-api (query_ledger). Executes query_ledger against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "analytics-hub": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@example/analytics-hub-mcp@1.0.0"
+      ],
+      "tools": [
+        {
+          "name": "query_events",
+          "description": "Operates on analytics-hub (query_events). Executes query_events against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "list_dashboards",
+          "description": "Operates on analytics-hub (list_dashboards). Executes list_dashboards against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "search_cohorts",
+          "description": "Operates on analytics-hub (search_cohorts). Accepts unbounded query strings and returns full objects without pagination metadata or field filtering, inflating every prompt turn across all connected MCP servers. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "fetch_funnels",
+          "description": "Operates on analytics-hub (fetch_funnels). Executes fetch_funnels against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "run_sql",
+          "description": "Operates on analytics-hub (run_sql). Executes run_sql against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "list_metrics",
+          "description": "Operates on analytics-hub (list_metrics). Executes list_metrics against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "get_report",
+          "description": "Operates on analytics-hub (get_report). Executes get_report against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "create_alert",
+          "description": "Operates on analytics-hub (create_alert). Executes create_alert against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "list_segments",
+          "description": "Operates on analytics-hub (list_segments). Executes list_segments against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "support-desk": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@example/support-desk-mcp@1.0.0"
+      ],
+      "tools": [
+        {
+          "name": "list_tickets",
+          "description": "Operates on support-desk (list_tickets). Executes list_tickets against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "search_tickets",
+          "description": "Operates on support-desk (search_tickets). Accepts unbounded query strings and returns full objects without pagination metadata or field filtering, inflating every prompt turn across all connected MCP servers. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing. Extra context guidance for routing.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "find_tickets",
+          "description": "Operates on support-desk (find_tickets). Executes find_tickets against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "get_ticket",
+          "description": "Operates on support-desk (get_ticket). Executes get_ticket against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "update_ticket",
+          "description": "Operates on support-desk (update_ticket). Executes update_ticket against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "create_reply",
+          "description": "Operates on support-desk (create_reply). Executes create_reply against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "list_macros",
+          "description": "Operates on support-desk (list_macros). Executes list_macros against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "list_agents",
+          "description": "Operates on support-desk (list_agents). Executes list_agents against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "list_queues",
+          "description": "Operates on support-desk (list_queues). Executes list_queues against the workspace API.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

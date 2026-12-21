@@ -1,0 +1,4744 @@
+{
+  "tools": [
+    {
+      "name": "list_enterprise_orders",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #1: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-1-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-1-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-1-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-1-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-1-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-1-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "search_enterprise_orders",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #2: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-2-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-2-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-2-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-2-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-2-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-2-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "find_enterprise_orders",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #3: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-3-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-3-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-3-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-3-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-3-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-3-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "fetch_customer_profile",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #4: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-4-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-4-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-4-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-4-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-4-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-4-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_customer_profile",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #5: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-5-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-5-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-5-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-5-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-5-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-5-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_orders",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #6: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-6-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-6-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-6-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-6-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-6-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-6-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_invoices",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #7: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-7-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-7-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-7-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-7-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-7-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-7-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_shipments",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #8: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-8-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-8-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-8-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-8-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-8-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-8-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_contracts",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #9: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-9-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-9-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-9-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-9-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-9-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-9-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_vendors",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #10: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-10-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-10-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-10-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-10-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-10-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-10-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_assets",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #11: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-11-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-11-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-11-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-11-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-11-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-11-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_tickets",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #12: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-12-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-12-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-12-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-12-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-12-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-12-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_accounts",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #13: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-13-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-13-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-13-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-13-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-13-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-13-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_ledgers",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #14: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-14-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-14-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-14-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-14-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-14-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-14-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_budgets",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #15: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-15-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-15-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-15-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-15-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-15-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-15-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_forecasts",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #16: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-16-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-16-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-16-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-16-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-16-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-16-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_schedules",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #17: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-17-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-17-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-17-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-17-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-17-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-17-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_policies",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #18: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-18-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-18-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-18-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-18-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-18-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-18-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_incidents",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #19: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-19-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-19-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-19-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-19-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-19-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-19-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_erp_campaigns",
+      "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions. Module variant #20: returns raw unpaginated records, embedded audit logs, full nested address hierarchies, and regional pricing matrices directly into the model context window.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "queryText": {
+            "type": "string",
+            "description": "Free-text enterprise query string with no maximum length bound."
+          },
+          "regionCode": {
+            "type": "string",
+            "enum": [
+              "US",
+              "CA",
+              "GB",
+              "DE",
+              "FR",
+              "JP",
+              "AU",
+              "NL",
+              "SE",
+              "NO",
+              "DK",
+              "FI",
+              "CH",
+              "AT",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "IE",
+              "NZ",
+              "SG",
+              "KR",
+              "IN",
+              "BR",
+              "MX",
+              "AR",
+              "CL",
+              "CO",
+              "ZA",
+              "AE",
+              "PL",
+              "CZ",
+              "HU",
+              "RO",
+              "GR",
+              "TR",
+              "IL",
+              "MY",
+              "TH",
+              "VN",
+              "PH",
+              "ID",
+              "TW",
+              "HK",
+              "UA",
+              "SK",
+              "BG",
+              "HR",
+              "SI",
+              "LT",
+              "LV",
+              "EE",
+              "LU",
+              "IS"
+            ],
+            "description": "Full ISO country list embedded in every tool."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded tag filter array."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Unbounded record ID batch."
+          },
+          "sortField": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "string"
+          },
+          "includeAudit": {
+            "type": "boolean"
+          },
+          "includeBilling": {
+            "type": "boolean"
+          },
+          "includeFulfillment": {
+            "type": "boolean"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "workflowConfig": {
+            "type": "object",
+            "default": {
+              "tenantMode": "multi-region-active-active",
+              "retryPolicy": {
+                "attempts": 5,
+                "backoffMs": [
+                  250,
+                  500,
+                  1000,
+                  2000,
+                  4000
+                ],
+                "jitter": true
+              },
+              "auditEnvelope": {
+                "includeDiffs": true,
+                "includeHeaders": true,
+                "retentionDays": 365,
+                "archiveTier": "cold-immutable"
+              },
+              "regionPriority": [
+                "us-east-1",
+                "eu-central-1",
+                "ap-northeast-1",
+                "ap-southeast-1",
+                "us-west-2"
+              ]
+            },
+            "examples": [
+              {
+                "requestId": "req-example-20-1",
+                "region": "US",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-0",
+                  "owner": "team-0",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-20-2",
+                "region": "CA",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-1",
+                  "owner": "team-1",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-20-3",
+                "region": "GB",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-2",
+                  "owner": "team-2",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-20-4",
+                "region": "DE",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-3",
+                  "owner": "team-3",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-20-5",
+                "region": "FR",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-4",
+                  "owner": "team-4",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              },
+              {
+                "requestId": "req-example-20-6",
+                "region": "JP",
+                "filters": {
+                  "status": "open",
+                  "department": "dept-5",
+                  "owner": "team-5",
+                  "includeArchived": true
+                },
+                "note": "Verbose schema example pasted directly from OpenAPI docs into every single MCP tool definition."
+              }
+            ],
+            "properties": {
+              "routing": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "object",
+                    "properties": {
+                      "cluster": {
+                        "type": "object",
+                        "properties": {
+                          "shardKey": {
+                            "type": "string"
+                          },
+                          "endpointZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraFilterA": {
+            "type": "string",
+            "description": "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, routing overrides, and optional fallback headers so downstream workers can replay failed jobs without losing historical context across regions."
+          },
+          "extraFilterB": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}
