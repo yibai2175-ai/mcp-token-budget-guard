@@ -151,8 +151,8 @@ Outputs exposed: `score`, `verdict`, `estimated-tokens`, `context-percent`, `pot
 ## Free Tools, Production Templates & Implementation Sprint
 
 - **Free Browser Calculator (no install):** [MCP Token Budget Calculator](https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/)
-- **Live Remote MCP Reference Server (ActionBridge MCP `v1.9.0`):** `https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp`
-- **Pack 06 `v5.0` — 20 Production MCP OAuth 2.1 Server Templates (60 slim, bounded tools with `readOnlyHint`/`dry_run` guards):** [Get Pack 06 `v5.0` on Gumroad — `$19` with code `MCP19`](https://yibai4.gumroad.com/l/wzhtph)
+- **Live Remote MCP Reference Server (ActionBridge MCP `v2.2.0` — 12 tools, 24-model `/lab v6.5`):** `https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp`
+- **Pack 06 `v6.0` — 22 Production MCP OAuth 2.1 Server Templates (66 slim, bounded tools with `readOnlyHint`/`dry_run` guards):** [Get Pack 06 `v6.0` on Gumroad — `$19` with code `MCP19`](https://yibai4.gumroad.com/l/wzhtph)
 - **Done-For-You 48-Hour MCP Audit, Slimming & OAuth 2.1 Migration Sprint (`$149`):** [Book the 48h Sprint on Gumroad](https://yibai4.gumroad.com/l/tzjabr)
 
 Related open-source tools by **Yibai Studio / ActionBridge Labs**:

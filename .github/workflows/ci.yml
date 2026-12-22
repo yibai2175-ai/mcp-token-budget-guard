@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [22]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Syntax check
+        run: npm run check
+
+      - name: Unit & integration tests
+        run: npm test
+
+      - name: Offline CLI smoke checks
+        run: |
+          set -euo pipefail
+          npm run self-test
+          node bin/mcp-token-budget-guard.mjs examples/clean-slim-tools.json > /dev/null
+          set +e
+          node bin/mcp-token-budget-guard.mjs examples/bloated-enterprise-tools.json > /dev/null
+          RC=$?
+          set -e
+          if [ "$RC" -ne 1 ]; then
+            echo "Expected exit code 1 for bloated-enterprise-tools.json, got $RC" >&2
+            exit 1
+          fi
+          echo "All CLI smoke checks passed."
