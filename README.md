@@ -1,5 +1,8 @@
 # mcp-token-budget-guard
 
+[![CI](https://github.com/yibai2175-ai/mcp-token-budget-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/yibai2175-ai/mcp-token-budget-guard/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **Zero-dependency Node 22 CLI, ESM library & GitHub Action to audit MCP tool schema token bloat across 8 deterministic checks.**
 
 Before the user types a single word, connected MCP servers inject their full `tools/list` JSON schemas into every LLM prompt turn. Verbose descriptions, oversized enums, deeply nested schemas, unpaginated list endpoints, and redundant tools silently burn 10%–30%+ of your context window and degrade tool-calling accuracy.
@@ -8,6 +11,14 @@ Before the user types a single word, connected MCP servers inject their full `to
 
 - **Free Interactive Calculator:** [MCP Token Budget Calculator](https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/)
 - **Companion Security Scanner:** [`mcp-security-audit`](https://github.com/yibai2175-ai/mcp-security-audit)
+
+---
+
+## Visual Preview & Case Study
+
+![MCP Tool Schema Token Budget Audit & Context Savings](https://yibai2175-ai.github.io/assets/devto/fig_5333151.png)
+
+> **See how these checks ship in production:** [48h Stripe Custom GPT to OAuth 2.1 MCP Migration Case Study](https://yibai2175-ai.github.io/case-studies/stripe-gpt-to-mcp-48h/)
 
 ---
 
