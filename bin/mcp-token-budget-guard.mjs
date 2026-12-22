@@ -10,10 +10,13 @@ import assert from 'node:assert/strict';
 import {
   VERSION,
   DEFAULT_OPTIONS,
+  DEFAULT_OPTIMIZE_DESCRIPTION_CHARS,
   CHECKS,
   auditMcpPayload,
+  optimizeMcpPayload,
   formatReportText,
   formatReportMarkdown,
+  formatOptimizePreviewText,
   estimateTokens,
 } from '../src/index.mjs';
 
@@ -28,11 +31,14 @@ Options:
   --format <text|json|markdown>    Output format (default: text)
   --json                           Alias for --format json
   --markdown, --md                 Alias for --format markdown
+  --optimize-preview               Print before/after token savings diff & valid optimized JSON
+                                   preview (trims descriptions >${DEFAULT_OPTIMIZE_DESCRIPTION_CHARS} chars & redundant prose;
+                                   read-only, never mutates input file)
   --context-window <tokens>        Model context window size (default: ${DEFAULT_OPTIONS.contextWindow})
   --warn-budget-pct <pct>          Context warning threshold % (default: ${DEFAULT_OPTIONS.warnBudgetPct})
   --max-budget-pct <pct>           Context fail threshold % (default: ${DEFAULT_OPTIONS.maxBudgetPct})
   --max-tools <n>                  Max total tools across servers (default: ${DEFAULT_OPTIONS.maxTotalTools})
-  --max-description-chars <n>      Max tool description length (default: ${DEFAULT_OPTIONS.maxDescriptionChars})
+  --max-description-chars <n>      Max tool description length (default: ${DEFAULT_OPTIONS.maxDescriptionChars}; ${DEFAULT_OPTIMIZE_DESCRIPTION_CHARS} in --optimize-preview)
   --min-score <0-100>              Minimum passing score (default: ${DEFAULT_OPTIONS.minScore})
   --fail-on <high|medium|low|none> Exit 1 if finding meets/exceeds severity (default: ${DEFAULT_OPTIONS.failOn})
   --strict                         Treat any finding (including low) as FAIL (exit 1)
@@ -42,7 +48,7 @@ Options:
   -h, --help                       Show this help message
 
 Exit codes:
-  0  Audit passed (PASS or WARN without --strict/--fail-on trigger)
+  0  Audit passed (PASS or WARN without --strict/--fail-on trigger) or preview generated
   1  Audit failed (score < min-score or severity gate triggered)
   2  Invalid arguments, unreadable input, or invalid JSON
 
@@ -70,11 +76,13 @@ function parseArgs(argv) {
     input: null,
     mode: DEFAULT_OPTIONS.mode,
     format: 'text',
+    optimizePreview: false,
     contextWindow: DEFAULT_OPTIONS.contextWindow,
     warnBudgetPct: DEFAULT_OPTIONS.warnBudgetPct,
     maxBudgetPct: DEFAULT_OPTIONS.maxBudgetPct,
     maxTotalTools: DEFAULT_OPTIONS.maxTotalTools,
     maxDescriptionChars: DEFAULT_OPTIONS.maxDescriptionChars,
+    maxDescriptionCharsExplicit: false,
     minScore: DEFAULT_OPTIONS.minScore,
     failOn: DEFAULT_OPTIONS.failOn,
     strict: false,
@@ -98,6 +106,8 @@ function parseArgs(argv) {
       opts.format = 'json';
     } else if (arg === '--markdown' || arg === '--md') {
       opts.format = 'markdown';
+    } else if (arg === '--optimize-preview') {
+      opts.optimizePreview = true;
     } else if (arg === '--strict') {
       opts.strict = true;
     } else if (arg === '--mode') {
@@ -122,6 +132,7 @@ function parseArgs(argv) {
       opts.maxTotalTools = parseNumberArg('--max-tools', argv[++i], { min: 1, integer: true });
     } else if (arg === '--max-description-chars') {
       opts.maxDescriptionChars = parseNumberArg('--max-description-chars', argv[++i], { min: 10, integer: true });
+      opts.maxDescriptionCharsExplicit = true;
     } else if (arg === '--min-score') {
       opts.minScore = parseNumberArg('--min-score', argv[++i], { min: 0, max: 100 });
     } else if (arg === '--fail-on') {
@@ -277,6 +288,28 @@ function main() {
   } catch (err) {
     process.stderr.write(`Error parsing JSON from "${opts.input}": ${err.message}\n`);
     process.exit(2);
+  }
+
+  if (opts.optimizePreview) {
+    let preview;
+    try {
+      preview = optimizeMcpPayload(payload, {
+        source: opts.input === '-' ? 'stdin' : opts.input,
+        maxDescriptionChars: opts.maxDescriptionCharsExplicit
+          ? opts.maxDescriptionChars
+          : DEFAULT_OPTIMIZE_DESCRIPTION_CHARS,
+      });
+    } catch (err) {
+      process.stderr.write(`Optimize preview error: ${err.message}\n`);
+      process.exit(2);
+    }
+
+    if (opts.format === 'json') {
+      process.stdout.write(`${JSON.stringify(preview, null, 2)}\n`);
+    } else {
+      process.stdout.write(`${formatOptimizePreviewText(preview)}\n`);
+    }
+    process.exit(0);
   }
 
   let report;

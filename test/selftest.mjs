@@ -5,6 +5,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -17,6 +18,8 @@ import {
   estimateTokens,
   formatReportText,
   formatReportMarkdown,
+  optimizeMcpPayload,
+  formatOptimizePreviewText,
 } from '../src/index.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -415,4 +418,142 @@ test('20. CLI utility flags --self-test, --list-checks, --version, and --help su
   const help = runCli(['--help']);
   assert.equal(help.status, 0);
   assert.ok(help.stdout.includes('mcp-token-budget-guard'));
+  assert.ok(help.stdout.includes('--optimize-preview'));
 });
+
+test('21. optimizeMcpPayload trims verbose descriptions >180 chars & redundant prose without mutating input', () => {
+  const repeatedBoilerplate =
+    'Standard enterprise metadata identifier passed unchanged through internal audit, billing, and routing pipelines.';
+  const original = {
+    tools: [
+      {
+        name: 'search_orders',
+        description:
+          'Search enterprise orders across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules. Always include tenant metadata, correlation identifiers, audit flags, and optional fallback headers so downstream workers can replay jobs cleanly.',
+        inputSchema: {
+          type: 'object',
+          $comment: 'Internal note that should not inflate LLM prompt tokens.',
+          required: ['tenantId'],
+          properties: {
+            tenantId: {
+              type: 'string',
+              title: 'Tenant Id',
+              maxLength: 64,
+              description: repeatedBoilerplate,
+            },
+            correlationId: {
+              type: 'string',
+              title: 'correlation_id',
+              maxLength: 64,
+              description: repeatedBoilerplate,
+            },
+            filterText: {
+              type: 'string',
+              maxLength: 200,
+              description: 'Optional query text. ' + 'Includes verbose explanatory prose repeated for illustration. '.repeat(5),
+              examples: ['ex-1-very-long-sample', 'ex-2-very-long-sample', 'ex-3-very-long-sample'],
+            },
+            config: {
+              type: 'object',
+              default: { nested: 'x'.repeat(340) },
+            },
+          },
+        },
+      },
+    ],
+  };
+  const snapshotBefore = JSON.stringify(original);
+  const preview = optimizeMcpPayload(original, { source: 'unit-test.json' });
+
+  // Input object must never be mutated.
+  assert.equal(JSON.stringify(original), snapshotBefore);
+  assert.equal(preview.maxDescriptionChars, 180);
+  assert.ok(preview.tokensSaved > 0);
+  assert.ok(preview.percentReduction > 30);
+  assert.equal(preview.afterTokens, estimateTokens(preview.optimized));
+  assert.equal(preview.beforeTokens - preview.afterTokens, preview.tokensSaved);
+
+  const optTool = preview.optimized.tools[0];
+  assert.ok(optTool.description.length <= 180, `Expected <=180 chars, got ${optTool.description.length}`);
+  assert.equal(optTool.inputSchema.$comment, undefined);
+  assert.deepEqual(optTool.inputSchema.required, ['tenantId']);
+  assert.equal(optTool.inputSchema.properties.tenantId.title, undefined);
+  assert.equal(optTool.inputSchema.properties.correlationId.title, undefined);
+  assert.equal(optTool.inputSchema.properties.correlationId.description, undefined);
+  assert.equal(optTool.inputSchema.properties.tenantId.description, repeatedBoilerplate);
+  assert.ok(optTool.inputSchema.properties.filterText.description.length <= 180);
+  assert.equal(optTool.inputSchema.properties.filterText.examples, undefined);
+  assert.equal(optTool.inputSchema.properties.config.default, undefined);
+  assert.equal(optTool.inputSchema.properties.tenantId.maxLength, 64);
+
+  const text = formatOptimizePreviewText(preview);
+  assert.ok(text.includes('read-only preview; input file NOT modified'));
+  assert.ok(text.includes('Optimized JSON Preview:'));
+});
+
+test('22. optimizeMcpPayload handles real bloated/clean fixtures and alternate payload shapes', () => {
+  const bloated = loadExample('bloated-enterprise-tools.json');
+  const bPreview = optimizeMcpPayload(bloated, { source: 'examples/bloated-enterprise-tools.json' });
+  assert.equal(bPreview.toolCount, 20);
+  assert.ok(bPreview.tokensSaved > 10000);
+  assert.ok(bPreview.percentReduction > 50);
+  for (const t of bPreview.optimized.tools) {
+    assert.ok(t.description.length <= 180, `${t.name} description exceeded 180 chars`);
+  }
+
+  const clean = loadExample('clean-slim-tools.json');
+  const cPreview = optimizeMcpPayload(clean, { source: 'examples/clean-slim-tools.json' });
+  assert.equal(cPreview.changesCount, 0);
+  assert.equal(cPreview.tokensSaved, 0);
+  assert.equal(cPreview.percentReduction, 0);
+
+  const rpcPreview = optimizeMcpPayload({
+    jsonrpc: '2.0',
+    id: 1,
+    result: {
+      tools: [{ name: 'rpc_tool', description: 'a '.repeat(140), inputSchema: { type: 'object', properties: {} } }],
+    },
+  });
+  assert.equal(rpcPreview.toolCount, 1);
+  assert.ok(rpcPreview.optimized.result.tools[0].description.length <= 180);
+});
+
+test('23. CLI --optimize-preview outputs valid JSON diff without mutating input file', () => {
+  const fixturePath = path.join(EXAMPLES, 'bloated-enterprise-tools.json');
+  const hashBefore = crypto.createHash('sha256').update(fs.readFileSync(fixturePath)).digest('hex');
+
+  const rText = runCli(['examples/bloated-enterprise-tools.json', '--optimize-preview']);
+  assert.equal(rText.status, 0, rText.stderr);
+  assert.ok(rText.stdout.includes('saved '));
+  assert.ok(rText.stdout.includes('%'));
+  const marker = 'Optimized JSON Preview:\n';
+  const idx = rText.stdout.indexOf(marker);
+  assert.ok(idx !== -1, 'Expected Optimized JSON Preview section');
+  const parsedPreview = JSON.parse(rText.stdout.slice(idx + marker.length));
+  assert.equal(parsedPreview.tools.length, 20);
+  for (const t of parsedPreview.tools) {
+    assert.ok(t.description.length <= 180);
+  }
+
+  const rJson = runCli(['examples/bloated-enterprise-tools.json', '--optimize-preview', '--json']);
+  assert.equal(rJson.status, 0, rJson.stderr);
+  const parsedJson = JSON.parse(rJson.stdout);
+  assert.equal(parsedJson.mode, 'optimize-preview');
+  assert.ok(parsedJson.tokensSaved > 10000);
+  assert.equal(parsedJson.optimized.tools.length, 20);
+
+  // Respect explicit --max-description-chars override
+  const customPayload = JSON.stringify({
+    tools: [{ name: 'doc_tool', description: 'word '.repeat(50), inputSchema: { type: 'object', properties: {} } }],
+  });
+  const rCustom = runCli(['-', '--optimize-preview', '--max-description-chars', '80', '--json'], customPayload);
+  assert.equal(rCustom.status, 0, rCustom.stderr);
+  const parsedCustom = JSON.parse(rCustom.stdout);
+  assert.equal(parsedCustom.maxDescriptionChars, 80);
+  assert.ok(parsedCustom.optimized.tools[0].description.length <= 80);
+
+  // Verify input file on disk was NOT mutated.
+  const hashAfter = crypto.createHash('sha256').update(fs.readFileSync(fixturePath)).digest('hex');
+  assert.equal(hashAfter, hashBefore);
+});
+

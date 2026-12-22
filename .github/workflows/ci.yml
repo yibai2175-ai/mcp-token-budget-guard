@@ -43,4 +43,5 @@ jobs:
             echo "Expected exit code 1 for bloated-enterprise-tools.json, got $RC" >&2
             exit 1
           fi
+          node bin/mcp-token-budget-guard.mjs examples/bloated-enterprise-tools.json --optimize-preview | grep -q 'saved '
           echo "All CLI smoke checks passed."

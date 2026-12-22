@@ -929,3 +929,329 @@ export function formatReportMarkdown(report) {
 
   return lines.join('\n');
 }
+
+export const DEFAULT_OPTIMIZE_DESCRIPTION_CHARS = 180;
+
+/**
+ * Collapse redundant whitespace and trim prose cleanly to <= maxChars.
+ * Prefers ending on a complete sentence boundary when >= 40% of maxChars.
+ */
+function trimProse(raw, maxChars = DEFAULT_OPTIMIZE_DESCRIPTION_CHARS) {
+  const collapsed = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (collapsed.length <= maxChars) return collapsed;
+
+  const minSentence = Math.max(40, Math.floor(maxChars * 0.4));
+  const slice = collapsed.slice(0, maxChars);
+
+  // Look for last sentence terminator (. ! ?) followed by whitespace or end of slice.
+  let bestSentenceEnd = -1;
+  for (let i = slice.length - 1; i >= minSentence; i--) {
+    const ch = slice[i];
+    if ((ch === '.' || ch === '!' || ch === '?') && (i === slice.length - 1 || slice[i + 1] === ' ')) {
+      bestSentenceEnd = i + 1;
+      break;
+    }
+  }
+  if (bestSentenceEnd >= minSentence) {
+    return slice.slice(0, bestSentenceEnd).trim();
+  }
+
+  // Fallback: cut on a word boundary leaving room for "...".
+  const hardLimit = Math.max(4, maxChars - 3);
+  const candidate = collapsed.slice(0, hardLimit);
+  const lastSpace = candidate.lastIndexOf(' ');
+  const cut = lastSpace >= Math.floor(hardLimit * 0.6) ? candidate.slice(0, lastSpace) : candidate;
+  return `${cut.replace(/[,;:\s-]+$/, '').trim()}...`;
+}
+
+function normalizeIdentifier(value) {
+  return String(value || '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_\-.]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Return a non-mutated optimized copy of a single MCP tool object along with per-tool diff records.
+ */
+function optimizeSingleTool(tool, maxDescChars) {
+  const beforeTokens = estimateTokens(tool);
+  const changes = [];
+  const beforeDesc = typeof tool.description === 'string' ? tool.description : '';
+  let afterDesc = beforeDesc;
+
+  if (typeof tool.description === 'string') {
+    const trimmed = trimProse(tool.description, maxDescChars);
+    if (trimmed !== tool.description) {
+      tool.description = trimmed;
+      afterDesc = trimmed;
+      changes.push({
+        field: 'description',
+        action: 'trim',
+        detail: `trimmed description ${beforeDesc.length} -> ${trimmed.length} chars`,
+      });
+    }
+  }
+
+  const schemaKey = isPlainObject(tool.inputSchema)
+    ? 'inputSchema'
+    : isPlainObject(tool.parameters)
+      ? 'parameters'
+      : null;
+
+  if (schemaKey) {
+    const seenDescriptions = new Set();
+    let trimmedFieldDescs = 0;
+    let dedupedFieldDescs = 0;
+    let removedTitles = 0;
+    let removedComments = 0;
+    let trimmedExamples = 0;
+    let trimmedDefaults = 0;
+
+    const visit = (node, propName, isRoot) => {
+      if (!isPlainObject(node)) return;
+
+      if (typeof node.$comment === 'string') {
+        delete node.$comment;
+        removedComments += 1;
+      }
+
+      if (!isRoot && propName && typeof node.title === 'string') {
+        if (normalizeIdentifier(node.title) === normalizeIdentifier(propName)) {
+          delete node.title;
+          removedTitles += 1;
+        }
+      }
+
+      if (typeof node.description === 'string') {
+        const cleaned = node.description.replace(/\s+/g, ' ').trim();
+        if (!isRoot && cleaned.length >= 60 && seenDescriptions.has(cleaned)) {
+          delete node.description;
+          dedupedFieldDescs += 1;
+        } else {
+          if (!isRoot && cleaned.length >= 60) {
+            seenDescriptions.add(cleaned);
+          }
+          const trimmed = trimProse(cleaned, maxDescChars);
+          if (trimmed !== node.description) {
+            node.description = trimmed;
+            trimmedFieldDescs += 1;
+          }
+        }
+      }
+
+      if (!isRoot && node.examples !== undefined) {
+        const exText = JSON.stringify(node.examples);
+        if ((Array.isArray(node.examples) && node.examples.length > 2) || exText.length > 120) {
+          delete node.examples;
+          trimmedExamples += 1;
+        }
+      }
+
+      if (!isRoot && node.default !== undefined && isPlainObject(node.default)) {
+        const defText = JSON.stringify(node.default);
+        if (defText.length > DEFAULT_OPTIONS.maxDefaultChars) {
+          delete node.default;
+          trimmedDefaults += 1;
+        }
+      }
+
+      if (isPlainObject(node.properties)) {
+        for (const [key, child] of Object.entries(node.properties)) {
+          visit(child, key, false);
+        }
+      }
+
+      if (isPlainObject(node.items)) {
+        visit(node.items, '', false);
+      }
+
+      for (const combinator of ['anyOf', 'oneOf', 'allOf']) {
+        if (Array.isArray(node[combinator])) {
+          for (const branch of node[combinator]) {
+            visit(branch, '', false);
+          }
+        }
+      }
+    };
+
+    visit(tool[schemaKey], '', true);
+
+    if (trimmedFieldDescs > 0) {
+      changes.push({
+        field: schemaKey,
+        action: 'trim-schema-description',
+        detail: `trimmed ${trimmedFieldDescs} schema description(s) to <=${maxDescChars} chars`,
+      });
+    }
+    if (dedupedFieldDescs > 0) {
+      changes.push({
+        field: schemaKey,
+        action: 'dedupe-description',
+        detail: `removed ${dedupedFieldDescs} duplicate boilerplate description(s)`,
+      });
+    }
+    if (removedTitles > 0) {
+      changes.push({
+        field: schemaKey,
+        action: 'remove-redundant-title',
+        detail: `removed ${removedTitles} redundant title(s) matching property key`,
+      });
+    }
+    if (removedComments > 0) {
+      changes.push({
+        field: schemaKey,
+        action: 'remove-comment',
+        detail: `removed ${removedComments} schema $comment field(s)`,
+      });
+    }
+    if (trimmedExamples > 0) {
+      changes.push({
+        field: schemaKey,
+        action: 'remove-verbose-examples',
+        detail: `removed ${trimmedExamples} oversized examples block(s)`,
+      });
+    }
+    if (trimmedDefaults > 0) {
+      changes.push({
+        field: schemaKey,
+        action: 'remove-oversized-default',
+        detail: `removed ${trimmedDefaults} oversized default object(s)`,
+      });
+    }
+  }
+
+  const afterTokens = estimateTokens(tool);
+  const tokensSaved = Math.max(0, beforeTokens - afterTokens);
+  const percentReduction = beforeTokens > 0 ? round1((tokensSaved / beforeTokens) * 100) : 0;
+
+  return {
+    name: String(tool.name || 'unnamed'),
+    beforeTokens,
+    afterTokens,
+    tokensSaved,
+    percentReduction,
+    beforeDescriptionPreview: beforeDesc !== afterDesc ? beforeDesc : null,
+    afterDescriptionPreview: beforeDesc !== afterDesc ? afterDesc : null,
+    changes,
+  };
+}
+
+/**
+ * Produce a non-mutating optimization preview for an MCP tools/list JSON payload (or config with embedded tools).
+ */
+export function optimizeMcpPayload(payload, userOptions = {}) {
+  const maxDescriptionChars =
+    Number.isFinite(userOptions.maxDescriptionChars) && userOptions.maxDescriptionChars >= 10
+      ? Math.floor(userOptions.maxDescriptionChars)
+      : DEFAULT_OPTIMIZE_DESCRIPTION_CHARS;
+  const source = userOptions.source || '<input>';
+
+  if (payload === null || payload === undefined || typeof payload !== 'object') {
+    throw new Error('Input payload must be a JSON object or array of tools.');
+  }
+
+  const beforeTokens = estimateTokens(payload);
+  const optimized = structuredClone(payload);
+  const toolDiffs = [];
+
+  const optimizeToolArray = (arr, serverName = 'default') => {
+    for (const tool of arr) {
+      if (!isPlainObject(tool)) continue;
+      const diff = optimizeSingleTool(tool, maxDescriptionChars);
+      toolDiffs.push({ server: serverName, ...diff });
+    }
+  };
+
+  if (Array.isArray(optimized)) {
+    optimizeToolArray(optimized);
+  } else if (Array.isArray(optimized.tools)) {
+    optimizeToolArray(optimized.tools, typeof optimized.server === 'string' ? optimized.server : 'default');
+  } else if (isPlainObject(optimized.result) && Array.isArray(optimized.result.tools)) {
+    optimizeToolArray(optimized.result.tools, 'default');
+  } else if (isPlainObject(optimized.mcpServers)) {
+    for (const [serverName, cfg] of Object.entries(optimized.mcpServers)) {
+      if (isPlainObject(cfg) && Array.isArray(cfg.tools)) {
+        optimizeToolArray(cfg.tools, serverName);
+      } else if (isPlainObject(cfg) && isPlainObject(cfg.result) && Array.isArray(cfg.result.tools)) {
+        optimizeToolArray(cfg.result.tools, serverName);
+      }
+    }
+  } else if (Array.isArray(optimized.servers)) {
+    for (const entry of optimized.servers) {
+      if (!isPlainObject(entry)) continue;
+      const serverName = String(entry.name || entry.id || 'unnamed');
+      if (Array.isArray(entry.tools)) {
+        optimizeToolArray(entry.tools, serverName);
+      } else if (isPlainObject(entry.result) && Array.isArray(entry.result.tools)) {
+        optimizeToolArray(entry.result.tools, serverName);
+      }
+    }
+  } else {
+    throw new Error('Unrecognized MCP payload. Expected tools/list JSON, tool array, or .mcp.json config.');
+  }
+
+  const afterTokens = estimateTokens(optimized);
+  const tokensSaved = Math.max(0, beforeTokens - afterTokens);
+  const percentReduction = beforeTokens > 0 ? round1((tokensSaved / beforeTokens) * 100) : 0;
+  const changesCount = toolDiffs.reduce((sum, t) => sum + t.changes.length, 0);
+
+  return {
+    tool: 'mcp-token-budget-guard',
+    version: VERSION,
+    mode: 'optimize-preview',
+    source,
+    maxDescriptionChars,
+    toolCount: toolDiffs.length,
+    beforeTokens,
+    afterTokens,
+    tokensSaved,
+    percentReduction,
+    changesCount,
+    tools: toolDiffs,
+    optimized,
+  };
+}
+
+/**
+ * Render an actionable before/after token savings diff and valid optimized JSON preview.
+ */
+export function formatOptimizePreviewText(preview) {
+  const lines = [];
+  lines.push(`mcp-token-budget-guard v${preview.version} --optimize-preview`);
+  lines.push(`Source: ${preview.source} (read-only preview; input file NOT modified)`);
+  lines.push(`Tools: ${preview.toolCount} | Description cap: ${preview.maxDescriptionChars} chars | Optimizations: ${preview.changesCount}`);
+  lines.push(
+    `Tokens: ${preview.beforeTokens.toLocaleString()} -> ${preview.afterTokens.toLocaleString()} (saved ${preview.tokensSaved.toLocaleString()} tokens, -${preview.percentReduction}%)`,
+  );
+  lines.push('');
+
+  const changedTools = preview.tools.filter((t) => t.changes.length > 0);
+  if (changedTools.length === 0) {
+    lines.push('No optimizations needed; payload is already compact.');
+  } else {
+    lines.push('Before / After Diff:');
+    for (const t of changedTools) {
+      lines.push(`  * ${t.server}:${t.name}: ${t.beforeTokens} -> ${t.afterTokens} tokens (saved ${t.tokensSaved}, -${t.percentReduction}%)`);
+      for (const ch of t.changes) {
+        lines.push(`      - ${ch.detail}`);
+      }
+      if (t.beforeDescriptionPreview && t.afterDescriptionPreview) {
+        const beforeClip = t.beforeDescriptionPreview.length > 100
+          ? `${t.beforeDescriptionPreview.slice(0, 97)}...`
+          : t.beforeDescriptionPreview;
+        lines.push(`      - before: "${beforeClip}"`);
+        lines.push(`      + after:  "${t.afterDescriptionPreview}"`);
+      }
+    }
+  }
+
+  lines.push('');
+  lines.push('Optimized JSON Preview:');
+  lines.push(JSON.stringify(preview.optimized, null, 2));
+
+  return lines.join('\n');
+}
+

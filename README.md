@@ -39,8 +39,35 @@ node bin/mcp-token-budget-guard.mjs examples/overloaded-mcp-json.json --format m
 # Pipe tools/list JSON from stdin
 cat tools.json | node bin/mcp-token-budget-guard.mjs - --context-window 128000 --json
 
+# Preview before/after token savings & optimized JSON (read-only; never mutates input file)
+node bin/mcp-token-budget-guard.mjs examples/bloated-enterprise-tools.json --optimize-preview
+
 # Run built-in self-test
 node bin/mcp-token-budget-guard.mjs --self-test
+```
+
+### Optimize Preview (`--optimize-preview`)
+
+Trims verbose tool and schema descriptions `>180` chars (customizable via `--max-description-chars`), removes duplicate boilerplate descriptions, strips redundant `title`/`$comment` prose and oversized `examples`/`default` objects, shows exact token savings and `%` reduction, and prints a valid optimized JSON preview **without modifying the input file**. Add `--json` for machine-readable output.
+
+Verbatim output from `examples/bloated-enterprise-tools.json` (first 14 lines; followed by remaining tools and the full `Optimized JSON Preview:`):
+
+```text
+$ node bin/mcp-token-budget-guard.mjs examples/bloated-enterprise-tools.json --optimize-preview | head -n 14
+mcp-token-budget-guard v1.0.0 --optimize-preview
+Source: examples/bloated-enterprise-tools.json (read-only preview; input file NOT modified)
+Tools: 20 | Description cap: 180 chars | Optimizations: 100
+Tokens: 21,892 -> 8,013 (saved 13,879 tokens, -63.4%)
+
+Before / After Diff:
+  * default:list_enterprise_orders: 1094 -> 401 tokens (saved 693, -63.3%)
+      - trimmed description 531 -> 141 chars
+      - trimmed 1 schema description(s) to <=180 chars
+      - removed 1 duplicate boilerplate description(s)
+      - removed 1 oversized examples block(s)
+      - removed 1 oversized default object(s)
+      - before: "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, ful..."
+      + after:  "This enterprise endpoint accepts loosely typed JSON payloads across legacy ERP, CRM, billing, fulfillment, analytics, and compliance modules."
 ```
 
 ---
@@ -78,11 +105,14 @@ Options:
   --format <text|json|markdown>    Output format (default: text)
   --json                           Alias for --format json
   --markdown, --md                 Alias for --format markdown
+  --optimize-preview               Print before/after token savings diff & valid optimized JSON
+                                   preview (trims descriptions >180 chars & redundant prose;
+                                   read-only, never mutates input file)
   --context-window <tokens>        Model context window size (default: 200000)
   --warn-budget-pct <pct>          Context warning threshold % (default: 10)
   --max-budget-pct <pct>           Context fail threshold % (default: 20)
   --max-tools <n>                  Max total tools across servers (default: 40)
-  --max-description-chars <n>      Max tool description length (default: 300)
+  --max-description-chars <n>      Max tool description length (default: 300; 180 in --optimize-preview)
   --min-score <0-100>              Minimum passing score (default: 80)
   --fail-on <high|medium|low|none> Exit 1 if finding meets/exceeds severity (default: high)
   --strict                         Treat any finding (including low) as FAIL (exit 1)
@@ -93,7 +123,7 @@ Options:
 ```
 
 **Exit codes:**
-- `0` — Audit passed (`PASS`, or `WARN` without `--strict` / `--fail-on` trigger)
+- `0` — Audit passed (`PASS`, or `WARN` without `--strict` / `--fail-on` trigger) or preview generated
 - `1` — Audit failed (`score < min-score` or severity gate triggered)
 - `2` — Invalid arguments, unreadable file, or malformed JSON
 
@@ -179,7 +209,7 @@ Related open-source tools by **Yibai Studio / ActionBridge Labs**:
 ```bash
 npm run check      # node --check syntax verification
 npm run self-test  # Built-in CLI self-test
-npm test           # 20-test node:test suite
+npm test           # 23-test node:test suite
 ```
 
 ---
