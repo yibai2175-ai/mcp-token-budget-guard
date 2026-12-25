@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/yibai2175-ai/mcp-token-budget-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/yibai2175-ai/mcp-token-budget-guard/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![M8ven Score](https://m8ven.ai/badge/mcp/yibai2175-ai-mcp-token-budget-guard-gy7jfq?v=142a809440b0e5c2f40633036365412d)](https://m8ven.ai/mcp/yibai2175-ai-mcp-token-budget-guard?s=readme)
 
 **Zero-dependency Node 22 CLI, ESM library & GitHub Action to audit MCP tool schema token bloat across 8 deterministic checks.**
 
