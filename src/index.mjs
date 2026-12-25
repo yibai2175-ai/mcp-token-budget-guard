@@ -93,6 +93,7 @@ const SEVERITY_RANK = {
 
 const PAGINATION_VERBS = new Set(['list', 'search', 'fetch', 'query']);
 const PAGINATION_PARAM_RE = /(limit|cursor|page|offset)/i;
+const NORMATIVE_CLAUSE_RE = /\b(?:must not|mustn't|do not|don't|never|only when|requires?\s+(?:explicit\s+(?:user\s+)?|user\s+)?(?:approval|confirm(?:ation)?|consent|auth(?:orization|entication)?)|rate[- ]limit(?:ed|ing|s)?|destructive|irreversible|read[- ]only|delete[sd]?|overwrite[sd]?|forbidden|prohibited)\b/gi;
 
 const VERB_SYNONYMS = {
   get: 'read',
@@ -442,6 +443,9 @@ export function auditMcpPayload(payload, userOptions = {}) {
   let totalTools = 0;
   let totalTokens = 0;
   let toolWasteSavings = 0;
+  let compressionFlaggedTools = 0;
+  let totalNormativeClauses = 0;
+  let buriedClauses = 0;
 
   const exactNameRegistry = new Map();
   const verbResourceRegistry = new Map();
@@ -480,6 +484,33 @@ export function auditMcpPayload(payload, userOptions = {}) {
           suggestion: `Trim to ~${opts.targetDescriptionChars} chars and move long examples into docs or resources.`,
           estimatedWasteTokens: waste,
         });
+      }
+
+      // Compression-survival lint: BURIED_NORMATIVE_CONSTRAINT (ported from actionbridge-mcp commit 6bb3838)
+      const normativeMatches = [...description.matchAll(NORMATIVE_CLAUSE_RE)];
+      if (normativeMatches.length > 0) {
+        totalNormativeClauses += normativeMatches.length;
+        if (description.length >= 320) {
+          const buryCutoff = Math.min(180, Math.max(160, Math.floor(description.length * 0.4)));
+          const buried = normativeMatches.filter((m) => (m.index ?? 0) >= buryCutoff);
+          if (buried.length > 0) {
+            compressionFlaggedTools += 1;
+            buriedClauses += buried.length;
+            const firstBuriedIdx = buried[0].index ?? buryCutoff;
+            const firstBuriedPct = Math.round((firstBuriedIdx / description.length) * 100);
+            const samples = [...new Set(buried.map((m) => m[0].toLowerCase()))].slice(0, 4).join(', ');
+            findings.push({
+              checkId: 'BURIED_NORMATIVE_CONSTRAINT',
+              severity: 'medium',
+              server: server.name,
+              tool: toolName,
+              path: 'description',
+              message: `Verbose description (${description.length} chars) buries ${buried.length} normative/safety clause(s) (${samples}) past char ${buryCutoff} (first at char ${firstBuriedIdx}, ${firstBuriedPct}%), risking loss under context compression.`,
+              suggestion: 'Move normative/safety constraint into the first sentence (<160 chars) or enforce in server-side schema/policy.',
+              estimatedWasteTokens: 0,
+            });
+          }
+        }
       }
 
       // Check 3: OVERSIZED_SCHEMA
@@ -816,6 +847,11 @@ export function auditMcpPayload(payload, userOptions = {}) {
     contextPercent,
     potentialSavingsTokens,
     potentialSavingsPercent,
+    compressionRisk: {
+      flaggedTools: compressionFlaggedTools,
+      totalNormativeClauses,
+      buriedClauses,
+    },
     score,
     verdict,
     status: verdict,

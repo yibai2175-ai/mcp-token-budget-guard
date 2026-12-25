@@ -557,3 +557,182 @@ test('23. CLI --optimize-preview outputs valid JSON diff without mutating input 
   assert.equal(hashAfter, hashBefore);
 });
 
+test('24. BURIED_NORMATIVE_CONSTRAINT flags verbose (>=320 chars) tail normative clause as medium', () => {
+  const verboseBuried = [
+    'Synchronizes project workspace items, metadata indexes, tags, attachments, comments, and historical activity snapshots across remote storage mirrors for reporting pipelines and archival dashboards.',
+    'Returns structured status summaries for each processed collection batch so orchestration jobs can verify replication parity across environments.',
+    'Note: this endpoint is rate limited and must not delete existing records without explicit user approval.',
+  ].join(' ');
+  assert.ok(verboseBuried.length >= 320, `Fixture should be >= 320 chars, got ${verboseBuried.length}`);
+
+  const report = auditMcpPayload({
+    tools: [
+      {
+        name: 'sync_workspace_items',
+        description: verboseBuried,
+        inputSchema: {
+          type: 'object',
+          properties: { workspaceId: { type: 'string', maxLength: 64 } },
+          required: ['workspaceId'],
+        },
+      },
+    ],
+  });
+
+  const buried = report.findings.filter((f) => f.checkId === 'BURIED_NORMATIVE_CONSTRAINT');
+  assert.equal(buried.length, 1);
+  assert.equal(buried[0].severity, 'medium');
+  assert.equal(buried[0].tool, 'sync_workspace_items');
+  assert.equal(buried[0].path, 'description');
+  assert.equal(
+    buried[0].suggestion,
+    'Move normative/safety constraint into the first sentence (<160 chars) or enforce in server-side schema/policy.',
+  );
+  assert.equal(buried[0].estimatedWasteTokens, 0);
+  // Matches: "rate limited", "must not", "delete"
+  assert.deepEqual(report.compressionRisk, {
+    flaggedTools: 1,
+    totalNormativeClauses: 3,
+    buriedClauses: 3,
+  });
+});
+
+test('25. BURIED_NORMATIVE_CONSTRAINT does NOT trigger when constraint is in first sentence (<160 chars)', () => {
+  const frontLoaded = [
+    'Rate limited; must not delete records without explicit user approval.',
+    'Synchronizes project workspace items, metadata indexes, tags, attachments, comments, and historical activity snapshots across remote storage mirrors for reporting pipelines and archival dashboards.',
+    'Returns structured status summaries for each processed collection batch so orchestration jobs can inspect replication parity across environments.',
+  ].join(' ');
+  assert.ok(frontLoaded.length >= 320, `Fixture should be >= 320 chars, got ${frontLoaded.length}`);
+
+  const report = auditMcpPayload({
+    tools: [
+      {
+        name: 'sync_workspace_items',
+        description: frontLoaded,
+        inputSchema: {
+          type: 'object',
+          properties: { workspaceId: { type: 'string', maxLength: 64 } },
+          required: ['workspaceId'],
+        },
+      },
+    ],
+  });
+
+  assert.equal(report.findings.filter((f) => f.checkId === 'BURIED_NORMATIVE_CONSTRAINT').length, 0);
+  // Matches: "Rate limited", "must not", "delete"
+  assert.deepEqual(report.compressionRisk, {
+    flaggedTools: 0,
+    totalNormativeClauses: 3,
+    buriedClauses: 0,
+  });
+});
+
+test('26. BURIED_NORMATIVE_CONSTRAINT does NOT false-positive on concise descriptions (<320 chars)', () => {
+  const concise = 'Synchronizes workspace items and metadata indexes across remote storage mirrors for reporting pipelines and dashboards. Note: rate limited; must not delete records or overwrite snapshots without explicit approval.';
+  assert.ok(concise.length < 320, `Fixture should be < 320 chars, got ${concise.length}`);
+
+  const report = auditMcpPayload({
+    tools: [
+      {
+        name: 'sync_workspace_items',
+        description: concise,
+        inputSchema: {
+          type: 'object',
+          properties: { workspaceId: { type: 'string', maxLength: 64 } },
+          required: ['workspaceId'],
+        },
+      },
+    ],
+  });
+
+  assert.equal(report.findings.filter((f) => f.checkId === 'BURIED_NORMATIVE_CONSTRAINT').length, 0);
+  // Matches: "rate limited", "must not", "delete", "overwrite"
+  assert.deepEqual(report.compressionRisk, {
+    flaggedTools: 0,
+    totalNormativeClauses: 4,
+    buriedClauses: 0,
+  });
+});
+
+test('27. BURIED_NORMATIVE_CONSTRAINT caps cutoff at 180 chars on >500-char prose and aggregates compressionRisk across tools', () => {
+  const longBuried = `${'A'.repeat(210)} Do not overwrite production data. ${'B'.repeat(320)}`;
+  assert.ok(longBuried.length > 500);
+  const frontSafe = `Read-only lookup. ${'C'.repeat(340)}`;
+  assert.ok(frontSafe.length >= 320);
+  const conciseSafe = 'Delete draft record; irreversible action.';
+  assert.ok(conciseSafe.length < 320);
+
+  const report = auditMcpPayload({
+    tools: [
+      {
+        name: 'write_snapshot',
+        description: longBuried,
+        inputSchema: { type: 'object', properties: { id: { type: 'string', maxLength: 32 } } },
+      },
+      {
+        name: 'inspect_snapshot',
+        description: frontSafe,
+        inputSchema: { type: 'object', properties: { id: { type: 'string', maxLength: 32 } } },
+      },
+      {
+        name: 'purge_draft',
+        description: conciseSafe,
+        inputSchema: { type: 'object', properties: { id: { type: 'string', maxLength: 32 } } },
+      },
+    ],
+  });
+
+  const buried = report.findings.filter((f) => f.checkId === 'BURIED_NORMATIVE_CONSTRAINT');
+  assert.equal(buried.length, 1);
+  assert.equal(buried[0].severity, 'medium');
+  assert.equal(buried[0].tool, 'write_snapshot');
+  assert.ok(buried[0].message.includes('past char 180'));
+  // Matches: write_snapshot("Do not", "overwrite")=2 buried; inspect_snapshot("Read-only")=1; purge_draft("Delete", "irreversible")=2
+  assert.deepEqual(report.compressionRisk, {
+    flaggedTools: 1,
+    totalNormativeClauses: 5,
+    buriedClauses: 2,
+  });
+
+  // Clean slim fixture contains 1 front-loaded/concise normative clause ("rate-limit") -> 0 buried
+  const clean = auditMcpPayload(loadExample('clean-slim-tools.json'));
+  assert.deepEqual(clean.compressionRisk, {
+    flaggedTools: 0,
+    totalNormativeClauses: 1,
+    buriedClauses: 0,
+  });
+});
+
+test('28. CLI --json exposes compressionRisk and --fail-on medium exits 1 on BURIED_NORMATIVE_CONSTRAINT', () => {
+  const payload = JSON.stringify({
+    tools: [
+      {
+        name: 'sync_workspace_items',
+        description:
+          'Synchronizes project workspace items, metadata indexes, tags, attachments, comments, and historical activity snapshots across remote storage mirrors for reporting pipelines. ' +
+          'Returns structured batch summaries for parity verification across environments. ' +
+          'Note: destructive operation; requires explicit user approval before running.',
+        inputSchema: {
+          type: 'object',
+          properties: { workspaceId: { type: 'string', maxLength: 64 } },
+        },
+      },
+    ],
+  });
+
+  const rWarn = runCli(['-', '--json'], payload);
+  assert.equal(rWarn.status, 0);
+  const parsed = JSON.parse(rWarn.stdout);
+  assert.equal(parsed.verdict, 'WARN');
+  assert.equal(parsed.compressionRisk.flaggedTools, 1);
+  assert.equal(parsed.compressionRisk.totalNormativeClauses, 2);
+  assert.equal(parsed.compressionRisk.buriedClauses, 2);
+  assert.ok(parsed.findings.some((f) => f.checkId === 'BURIED_NORMATIVE_CONSTRAINT' && f.severity === 'medium'));
+
+  const rFail = runCli(['-', '--fail-on', 'medium', '--json'], payload);
+  assert.equal(rFail.status, 1);
+  assert.equal(JSON.parse(rFail.stdout).verdict, 'FAIL');
+});
+
+
