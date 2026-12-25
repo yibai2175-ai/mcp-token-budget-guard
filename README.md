@@ -85,6 +85,8 @@ Before / After Diff:
 | `REDUNDANT_BLOAT` | Oversized enums, huge examples/defaults, repeated boilerplate | `enum >20`, `examples >400` chars or `>5`, `default >300` chars | `-18` |
 | `MULTI_SERVER_OVERLOAD` | Too many total tools loaded across MCP servers | `>40` total tools (`>60` = high) | `-20` |
 
+**Additive compression-survival lint — `BURIED_NORMATIVE_CONSTRAINT` (`medium`):** Flags verbose descriptions (`>=320` chars) that bury normative/safety clauses past char `160–180` (`40%` of description length), risking loss under context compression, and emits `compressionRisk` (`{ flaggedTools, totalNormativeClauses, buriedClauses }`) in JSON output without altering the 8 core checks.
+
 ### Supported Input Shapes
 
 - Standard MCP `tools/list` result: `{ "tools": [...] }`
@@ -192,14 +194,14 @@ Outputs exposed: `score`, `verdict`, `estimated-tokens`, `context-percent`, `pot
 ## Free Tools, Production Templates & Implementation Sprint
 
 - **Free Browser Calculator (no install):** [MCP Token Budget Calculator](https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/)
-- **Live Remote MCP Reference Server (ActionBridge MCP `v2.2.0` — `22` live read-only `/mcp` tools, `44` presets + 1-click Markdown Audit Report + shareable `?tool=&preset=&autorun=1` deep links, `30/30` EN/JP browser tools, 24-model `/lab v6.5`, [Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp)):** `https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp`
+- **Live Remote MCP Reference Server (ActionBridge MCP `v2.2.0` — `22` live read-only `/mcp` tools, `44` presets + 1-click Markdown Audit Report + shareable `?tool=&preset=&autorun=1` deep links, `5,883` tok / `95/100 PASS` / `BURIED_NORMATIVE_CONSTRAINT`, `30/30` EN/JP browser tools / `60` pages, 24-model `/lab v6.5`, [Glama MCP Connector (`TDQS 4.2/5.0`)](https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp)):** `https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp`
 - **Pack 06 `v6.0` — 22 Production MCP OAuth 2.1 Server Templates (66 slim, bounded tools with `readOnlyHint`/`dry_run` guards):** [Get Pack 06 `v6.0` on Gumroad — `$19` with code `MCP19`](https://yibai4.gumroad.com/l/wzhtph) (reg. `$29`)
-- **Mega-Bundle v6.4 Master (`438` entries, Packs 01–06):** [Get Mega-Bundle v6.4 Master on Gumroad — `$45` with code `BUNDLE45` (`67% OFF`, `$135 → $45`, reg. `$59`)](https://yibai4.gumroad.com/l/hrtmnw)
+- **All-Access Bundle v5.0 (Packs 01-06):** [Get All-Access Bundle v5.0 on Gumroad — `$45` with code `BUNDLE45` (`67% OFF`, `$135 → $45`, reg. `$59`)](https://yibai4.gumroad.com/l/hrtmnw)
 - **Done-For-You 48-Hour MCP Audit, Slimming & OAuth 2.1 Migration Sprint (`$149`):** [Book the 48h Sprint on Gumroad](https://yibai4.gumroad.com/l/tzjabr)
 
 Related open-source tools by **Yibai Studio / ActionBridge Labs**:
 - [`mcp-security-audit`](https://github.com/yibai2175-ai/mcp-security-audit) — 10-check MCP security & tool-poisoning auditor (CLI + GitHub Action).
-- [`mcp-rfc9728-probe`](https://github.com/yibai2175-ai/mcp-rfc9728-probe) — Probe live remote MCP servers for RFC 9728 Protected Resource Metadata, `401 WWW-Authenticate`, and PKCE `S256`.
+- [`mcp-rfc9728-probe`](https://github.com/yibai2175-ai/mcp-rfc9728-probe) — Probe live remote MCP servers for RFC 9728 Protected Resource Metadata, `401 WWW-Authenticate`, PKCE `S256`, plus additive `HTTPS_DOWNGRADE_REDIRECT` and `BROWSER_ORIGIN_BLOCKED` advisory checks.
 - [`openapi-to-mcp-ts`](https://github.com/yibai2175-ai/openapi-to-mcp-ts) — Convert OpenAPI 3.0/3.1 specs into MCP `tools.json`, Zod schemas, and a Streamable HTTP handler.
 - [`mcp-oauth21-starter`](https://github.com/yibai2175-ai/mcp-oauth21-starter) — Minimal OAuth 2.1 + PKCE `S256` + RFC 9728 MCP starter template.
 
@@ -217,26 +219,26 @@ npm test           # 23-test node:test suite
 
 ## Live Playground & 2026 Compliance Benchmark
 
-Test real Streamable HTTP MCP workflows across **`22` live read-only `/mcp` tools (`44` presets + 1-click Markdown Audit Report + shareable `?tool=&preset=&autorun=1` deep links)** and explore **`30/30` EN/JP free browser tools (`60` localized pages, `135` sitemap routes, `60/60` reciprocal `hreflang`)**:
+Test real Streamable HTTP MCP workflows across **`22` live read-only `/mcp` tools (`44` presets + 1-click Markdown Audit Report + shareable `?tool=&preset=&autorun=1` deep links; `5,883` tok / `95/100 PASS`, `BURIED_NORMATIVE_CONSTRAINT`)** and explore **`30/30` EN/JP free browser tools (`60` localized pages, `135` sitemap routes, `60/60` reciprocal `hreflang`)**:
 
 - **Historical 40-Server Snapshot (`2026-12-22`, `28` OAuth / `12` public; expanded to 52 servers — `228/379` PASS, `60.2%` — in the live report):** **`182/286` applicable checks PASS (`63.6%`)** · **`3/40` (`7.5%`) perfect `7/7`** (`ActionBridge MCP`, `WorkOS`, `Firecrawl`) · **`34/40` (`85.0%`)** missing `Access-Control-Expose-Headers: Mcp-Session-Id` · **`23/40` (`57.5%`)** failing `OPTIONS` CORS preflight · **`22/40` (`55.0%`)** failing `/mcp/` trailing-slash safety · **`5/28` (`17.9%`)** invalid/missing RFC 9728 Protected Resource Metadata · **`7/14` (`50.0%`)** failing invalid JSON-RPC `-32600` · **`13,206 / 55,767` est. tokens saveable (`23.7%`)** in the 10-public-server token-budget subset (mean guard score `66.2/100`, median `72.0/100`).
 
 | Resource | Link |
 | :--- | :--- |
-| **Live 22-Tool MCP Playground** (`44` presets + 1-click Markdown Audit Report + `?tool=&preset=&autorun=1` deep links) | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground) |
-| **Glama MCP Connector** | [glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp](https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp) |
+| **Live 22-Tool MCP Playground (`v2.2.0`)** (`44` presets + 1-click Markdown Audit Report + `?tool=&preset=&autorun=1` deep links) | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground) · [Dogfood Audit (`5,883` tok / `95/100 PASS`)](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&preset=dogfood) |
+| **Glama MCP Connector (`TDQS 4.2/5.0`)** | [glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp](https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp) |
 | **52-Server 2026 Compliance Benchmark Report** | [yibai2175-ai.github.io/reports/mcp-2026-compliance-benchmark/](https://yibai2175-ai.github.io/reports/mcp-2026-compliance-benchmark/) |
 | **Free Browser Tools Hub (`30/30` EN/JP, `60` localized pages, `135` sitemap routes, `60/60` reciprocal `hreflang`)** | [EN](https://yibai2175-ai.github.io/tools/) · [JP](https://yibai2175-ai.github.io/jp/tools/) |
 | **Tool #23: RFC 9728 PRM JSON & `WWW-Authenticate` Generator** | [EN](https://yibai2175-ai.github.io/tools/rfc9728-prm-json-generator/) · [JP](https://yibai2175-ai.github.io/jp/tools/rfc9728-prm-json-generator/) |
 | **Tool #24: OAuth 2.1 JWT `aud`/`iss`/`scope` & PKCE Inspector** | [EN](https://yibai2175-ai.github.io/tools/mcp-jwt-aud-pkce-inspector/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-jwt-aud-pkce-inspector/) |
 | **Tool #25: `stdio` → Streamable HTTP + OAuth 2.1 Migrator** | [EN](https://yibai2175-ai.github.io/tools/mcp-stdio-to-streamable-http-migrator/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-stdio-to-streamable-http-migrator/) |
-| **Tool #26: `307/308` Redirect, CORS & JSON-RPC Simulator** | [EN](https://yibai2175-ai.github.io/tools/mcp-error-cors-redirect-simulator/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-error-cors-redirect-simulator/) |
+| **Tool #26: `307/308` Redirect, CORS & JSON-RPC Simulator** (`7` scenarios + Caddy, `HTTPS_DOWNGRADE_REDIRECT`, `BROWSER_ORIGIN_BLOCKED`) | [EN](https://yibai2175-ai.github.io/tools/mcp-error-cors-redirect-simulator/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-error-cors-redirect-simulator/) |
 | **Tool #27: Legacy HTTP+SSE → Streamable HTTP Migrator** | [EN](https://yibai2175-ai.github.io/tools/mcp-sse-to-streamable-http-migrator/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-sse-to-streamable-http-migrator/) |
 | **Tool #28: OAuth 2.1 Least-Privilege Scope & Step-Up Auth Designer** | [EN](https://yibai2175-ai.github.io/tools/mcp-oauth-scope-matrix-designer/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-oauth-scope-matrix-designer/) |
 | **Tool #29: DCR vs CIMD Client Registration Advisor** | [EN](https://yibai2175-ai.github.io/tools/mcp-dcr-cimd-registration-advisor/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-dcr-cimd-registration-advisor/) |
 | **Tool #30: MCP Compliance Readiness Scorecard** | [EN](https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/) · [JP](https://yibai2175-ai.github.io/jp/tools/mcp-compliance-readiness-scorecard/) |
 | **Pack 06 `v6.0` — Production MCP & OAuth 2.1 Kit (`$19` w/ `MCP19`)** | [yibai4.gumroad.com/l/wzhtph](https://yibai4.gumroad.com/l/wzhtph) |
-| **Mega-Bundle v6.4 Master (`438` entries, `$135 → $45` w/ `BUNDLE45`, `67% OFF`, reg. `$59`)** | [yibai4.gumroad.com/l/hrtmnw](https://yibai4.gumroad.com/l/hrtmnw) |
+| **All-Access Bundle v5.0 (Packs 01-06)** (`$135 → $45` w/ `BUNDLE45`, `67% OFF`, reg. `$59`) | [yibai4.gumroad.com/l/hrtmnw](https://yibai4.gumroad.com/l/hrtmnw) |
 | **48h Done-For-You MCP Migration Sprint (`$149`)** | [yibai4.gumroad.com/l/tzjabr](https://yibai4.gumroad.com/l/tzjabr) |
 
 ---
