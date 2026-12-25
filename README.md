@@ -88,6 +88,8 @@ Before / After Diff:
 
 **Additive compression-survival lint — `BURIED_NORMATIVE_CONSTRAINT` (`medium`):** Flags verbose descriptions (`>=320` chars) that bury normative/safety clauses past char `160–180` (`40%` of description length), risking loss under context compression, and emits `compressionRisk` (`{ flaggedTools, totalNormativeClauses, buriedClauses }`) in JSON output without altering the 8 core checks.
 
+**Additive SSRF / metadata advisory — `SSRF_METADATA_TARGET` (non-scoring `warning`):** Scans MCP config server URLs (`url`, `serverUrl`, `endpoint` in `mcpServers` and `servers`), tool `description` prose, and JSON Schema `default`/`const`/`enum`/`examples` strings (including nested values and `parameters` fallback) for IMDS (`169.254.0.0/16`), cloud metadata hostnames (`metadata.google.internal`, `metadata.goog`, `instance-data`, `instance-data.ec2.internal`), RFC 1918 private IPs, CGNAT (`100.64.0.0/10`), IPv4-mapped IPv6 (`::ffff:0:0/96`, dotted and hex), NAT64 (`64:ff9b::/96`), IPv6 ULA (`fc00::/7`), IPv6 link-local (`fe80::/10`, including zone IDs), and unspecified addresses (`0.0.0.0/8`, `::`), while sparing public hosts and explicit dev loopback (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`). Emits `advisoryChecks`, `advisorySummary`, and `advisoryWarnings` in JSON output (and an `Advisory Checks (non-scoring)` section in text/Markdown output when non-`SKIP`) without ever altering `estimatedTokens`, `score`, `verdict`, `counts`, `findings`, or CLI exit codes.
+
 ### Supported Input Shapes
 
 - Standard MCP `tools/list` result: `{ "tools": [...] }`
@@ -213,7 +215,7 @@ Related open-source tools by **Yibai Studio / ActionBridge Labs**:
 ```bash
 npm run check      # node --check syntax verification
 npm run self-test  # Built-in CLI self-test
-npm test           # 28-test node:test suite
+npm test           # 46-test node:test suite
 ```
 
 ---

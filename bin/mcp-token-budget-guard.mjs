@@ -22,6 +22,7 @@ import {
 
 const HELP_TEXT = `mcp-token-budget-guard v${VERSION}
 Zero-dependency deterministic auditor for MCP tool schema token bloat across 8 checks.
+Also emits non-scoring SSRF_METADATA_TARGET advisory checks for config/tool/schema URLs & IPs.
 
 Usage:
   mcp-token-budget-guard <file|- (stdin)> [options]
@@ -227,7 +228,21 @@ function runBuiltInSelfTest() {
   const txt = formatReportText(cleanReport);
   assert.ok(txt.includes('Score: 100/100'));
 
-  process.stdout.write(`mcp-token-budget-guard v${VERSION} --self-test: PASS (4/4 assertions)\n`);
+  // 5. Additive non-scoring SSRF_METADATA_TARGET advisory check
+  const ssrfReport = auditMcpPayload({
+    mcpServers: {
+      meta: {
+        url: 'http://169.254.169.254/latest/meta-data/',
+        tools: [],
+      },
+    },
+  });
+  assert.equal(ssrfReport.score, 100);
+  assert.equal(ssrfReport.verdict, 'PASS');
+  assert.equal(ssrfReport.advisorySummary.ssrfStatus, 'FAIL');
+  assert.equal(ssrfReport.advisorySummary.blockedCount, 1);
+
+  process.stdout.write(`mcp-token-budget-guard v${VERSION} --self-test: PASS (5/5 assertions)\n`);
 }
 
 function readInputText(target) {
