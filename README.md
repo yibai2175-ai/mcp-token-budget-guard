@@ -213,7 +213,7 @@ Related open-source tools by **Yibai Studio / ActionBridge Labs**:
 ```bash
 npm run check      # node --check syntax verification
 npm run self-test  # Built-in CLI self-test
-npm test           # 23-test node:test suite
+npm test           # 28-test node:test suite
 ```
 
 ---
